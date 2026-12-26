@@ -174,7 +174,8 @@ Use your actual course location if it differs from `~/src/pytorch-course`.
 If the environment has not been prepared, follow the
 [WSL/Linux setup instructions](../../SETUP.md), or the
 [existing environment notes](../../README.md#environment), first.
-No environment activation is required with this command.
+On openSUSE Tumbleweed, run `python3.13` instead of `.venv/bin/python`.
+No environment activation is required.
 
 In the current environment, PyTorch may first print a warning that NumPy is not
 installed. This script does not use NumPy; its tensor operations and training

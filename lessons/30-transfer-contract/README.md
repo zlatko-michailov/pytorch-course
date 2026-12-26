@@ -47,10 +47,12 @@ The real path requires:
 1. The local official Fashion-MNIST IDX files from
    [Session 18](../18-images-flat/README.md).
 2. A torchvision binary build compatible with the installed PyTorch, Python,
-   and platform. The [WSL/Linux vision profile](../../SETUP.md#optional-real-transfer-learning)
-   pins `torch==2.8.0+cpu` with `torchvision==0.23.0+cpu`. The preserved Mac
-   environment has torch 2.14.1 and needs its own matching macOS build, not
-   these Linux wheels. Torchvision is optional, not installed by this lesson.
+   and platform. The [WSL/Linux vision setup](../../SETUP.md#optional-real-transfer-learning)
+   uses `python313-torchvision` from `zypper` on openSUSE Tumbleweed, or pins
+   `torch==2.8.0+cpu` with `torchvision==0.23.0+cpu` for the wheel setup. The
+   preserved Mac environment has torch 2.14.1 and needs its own matching macOS
+   build, not these Linux wheels. Torchvision is optional and is not installed
+   by this lesson.
    Use the official [compatibility table](https://github.com/pytorch/vision#installation);
    do not guess a version or install an arbitrary latest wheel.
 3. The matching torchvision dependencies, including Pillow and NumPy as required

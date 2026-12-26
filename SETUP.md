@@ -4,9 +4,10 @@ The lessons run on CPU. No NVIDIA driver, CUDA toolkit, Apple Silicon, GPU
 passthrough, Jupyter server, or cloud account is required.
 
 This guide covers **Ubuntu 24.04** and **openSUSE Tumbleweed** on x86_64, both
-in WSL 2 and on native Linux. Other glibc-based x86_64 distributions need
-equivalent prerequisites. The provided Linux wheel profile requires glibc
-2.28 or newer; it is not an Alpine/musl or ARM64 profile.
+in WSL 2 and on native Linux. Tumbleweed uses distro packages; Ubuntu uses a
+virtual environment and PyTorch wheels. Other glibc-based x86_64 distributions
+can use the wheel profile with equivalent prerequisites and glibc 2.28 or
+newer. The wheel profile does not cover Alpine/musl or ARM64.
 
 Use **Python 3.12 or 3.13**. The commands below use 3.12 on Ubuntu and 3.13
 on openSUSE Tumbleweed. Newer and older versions are outside the project's
@@ -53,7 +54,7 @@ example, run in the **Linux terminal**, not Windows PowerShell.
 
 ## 2. Install Linux prerequisites
 
-On Ubuntu 24.04:
+### Ubuntu 24.04
 
 ```sh
 sudo apt update
@@ -62,24 +63,26 @@ python3.12 --version
 uname -m
 ```
 
-On openSUSE Tumbleweed in WSL or on native Linux:
+Expect Python 3.12 and `x86_64`. For the wheel-based setup on other
+distributions, install equivalent packages. Use a versioned Python 3.12 or
+3.13 command rather than replacing the system interpreter.
+
+### openSUSE Tumbleweed
+
+On Tumbleweed, install Python 3.13 and CPU PyTorch from the standard
+Tumbleweed repositories:
 
 ```sh
 sudo zypper refresh
-sudo zypper install python313 python313-pip ca-certificates ca-certificates-mozilla libgomp1 libstdc++6
+sudo zypper install --no-recommends python313 python313-torch
 python3.13 --version
 uname -m
 ```
 
-Expect Python 3.12 on Ubuntu or Python 3.13 on Tumbleweed, and `x86_64` on both.
-On other distributions, install equivalent packages. Python must include
-`venv` and pip; `libgomp` and the C++ runtime support the prebuilt PyTorch
-libraries. There is no need to compile PyTorch from source or install course
-dependencies into system Python.
-
-If your default `python3` is outside the supported range, install Python 3.12
-or 3.13 alongside it rather than replacing the system interpreter. Use the
-versioned command to create the virtual environment.
+Expect Python 3.13 and `x86_64`. Use `python3.13` directly: `zypper` manages
+the Python dependencies, and neither `venv` nor `pip` is needed. Continue with
+step 3, then skip step 4. Throughout the course, substitute `python3.13` for
+`.venv/bin/python`.
 
 ## 3. Bring over the source, not the Mac environment
 
@@ -101,26 +104,24 @@ and weights separately when needed.
 
 The Mac virtual environment and macOS ARM64 wheel bundle cannot run on Linux.
 A Windows virtual environment and Windows wheels cannot run inside WSL either.
-Create the Linux environment below rather than trying to repair a copied one.
+Use the interpreter from your Linux setup rather than trying to repair a
+copied environment.
 
-## 4. Create a local, CPU-only environment
+## 4. Ubuntu and other wheel-based setups: create a CPU-only environment
+
+**Skip this step on openSUSE Tumbleweed.**
 
 From the Linux course folder, with no copied `.venv` present:
 
 ```sh
 cd ~/src/pytorch-course
-```
-
-Create the virtual environment with `python3.12 -m venv .venv` on Ubuntu or
-`python3.13 -m venv .venv` on openSUSE Tumbleweed. Then install and check the
-same CPU profile on either distribution:
-
-```sh
+python3.12 -m venv .venv
 .venv/bin/python -m pip install --only-binary=:all: --index-url https://download.pytorch.org/whl/cpu -r requirements/linux-cpu.txt
 .venv/bin/python -m pip check
 ```
 
-To install from downloaded wheels instead, see
+If using Python 3.13, replace `python3.12` with `python3.13` in the `venv`
+command. To install from downloaded wheels instead, see
 [Offline installation](#offline-installation). No lesson itself downloads
 packages or data.
 
@@ -143,26 +144,37 @@ or Windows `py` to run lessons inside WSL.
 
 ## 5. Verify and start learning
 
+Run these commands from the Linux course folder. On openSUSE Tumbleweed:
+
+```sh
+python3.13 -c "import sys, torch; print(sys.executable); print('torch:', torch.__version__); print('CUDA build:', torch.version.cuda); assert torch.version.cuda is None and torch.version.hip is None, 'Expected a CPU-only build'"
+python3.13 lessons/01-learn-a-line/train.py
+python3.13 -m lessons.02-inspect-gradients.train
+```
+
+On Ubuntu and other wheel-based setups:
+
 ```sh
 .venv/bin/python -c "import sys, torch; print(sys.executable); print('torch:', torch.__version__); print('CUDA build:', torch.version.cuda); assert torch.version.cuda is None and torch.version.hip is None, 'Expected a CPU-only build'"
 .venv/bin/python lessons/01-learn-a-line/train.py
 .venv/bin/python -m lessons.02-inspect-gradients.train
 ```
 
-The executable should be your Linux project's `.venv/bin/python`; PyTorch
-should report `2.8.0+cpu` and `CUDA build: None`. The first lesson should learn
-approximately weight `2`, bias `1`, and predictions `[7, 9]`.
+Both setups should report `CUDA build: None`. The wheel setup reports
+`2.8.0+cpu`; Tumbleweed reports the version installed by `zypper`. The first
+lesson should learn approximately weight `2`, bias `1`, and predictions `[7, 9]`.
 
-You may see a PyTorch warning about missing NumPy in the torch-only setup.
-Those lessons do not require it. Optional torchvision installs its NumPy/Pillow
-dependencies when you reach real transfer learning; do not hide warnings or
-alter system Python to remove this one.
+The base wheel setup may print a PyTorch warning about missing NumPy; the
+torch-only lessons do not need it. Optional torchvision brings in its own
+NumPy/Pillow dependencies when you reach real transfer learning.
 
 Run the whole offline course with:
 
 ```sh
 .venv/bin/python scripts/check_course.py
 ```
+
+On Tumbleweed, run `python3.13 scripts/check_course.py` instead.
 
 This runs lessons in order, including saved-model prerequisites. Image and
 transfer lessons use explicitly synthetic `--smoke` paths in this command;
@@ -179,16 +191,26 @@ download datasets or pretrained weights.
 
 For VS Code on Windows, use Microsoft's WSL extension and open the folder
 **in WSL** (for example, `code .` from the Linux course folder). Install the
-Python extension in that WSL context and select `.venv/bin/python` as the
-interpreter, not an interpreter installed on Windows.
+Python extension in that WSL context. Select `/usr/bin/python3.13` on Tumbleweed
+or `.venv/bin/python` for the wheel setup, not an interpreter installed on Windows.
 
 ## Optional real transfer learning
 
 Sessions 18-25 read local Fashion-MNIST files directly and do not require
 torchvision. All synthetic smoke paths also work with the base profile.
 
-For the **real ResNet** path in Sessions 30-33, add the
-[matching Linux vision profile](requirements/linux-vision-cpu.txt):
+For the **real ResNet** path in Sessions 30-33, add torchvision for your setup.
+On openSUSE Tumbleweed:
+
+```sh
+sudo zypper install --no-recommends python313-torchvision
+python3.13 -c "import torch, torchvision; print('torch:', torch.__version__, 'torchvision:', torchvision.__version__)"
+```
+
+`zypper` selects the matching CPU packages and their dependencies.
+
+On Ubuntu and other wheel-based setups, add the
+[matching vision wheels](requirements/linux-vision-cpu.txt):
 
 ```sh
 .venv/bin/python -m pip install --only-binary=:all: --index-url https://download.pytorch.org/whl/cpu -r requirements/linux-vision-cpu.txt
@@ -208,6 +230,9 @@ and CPU-sized subsets are the same on Linux and macOS; paths such as
 `data/fashion` are relative to the course folder.
 
 ## Offline installation
+
+This section is for the wheel-based setup, not openSUSE Tumbleweed's `zypper`
+setup.
 
 On a Linux x86_64 machine with internet access and the same Python minor version
 as the destination, download a complete wheel set:

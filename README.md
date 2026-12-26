@@ -21,8 +21,9 @@ From this folder, run the first lesson with:
 .venv/bin/python lessons/01-learn-a-line/train.py
 ```
 
-The environment must be created first; see the [WSL/Linux setup guide](SETUP.md)
-or the environment notes below if `.venv/bin/python` does not exist.
+Use `python3.13` in place of `.venv/bin/python` throughout the course on
+openSUSE Tumbleweed. Set up your interpreter first using the
+[WSL/Linux setup guide](SETUP.md) or the environment notes below.
 
 ## How the course works
 
@@ -64,22 +65,20 @@ The course supports Python 3.12-3.13 and CPU execution on **WSL 2, native Linux,
 and macOS**. A GPU, Apple Silicon, notebook server, or cloud account is not
 required. Real-image lessons need local resources; the core examples do not.
 
-**For a new WSL/Linux installation, follow [SETUP.md](SETUP.md).** It covers
-Ubuntu 24.04 and openSUSE Tumbleweed prerequisites, source transfer without
-the Mac virtual environment, a version-pinned CPU-only pip profile, offline
-downloads from Windows or Linux, optional torchvision, and VS Code in WSL.
-The lesson commands remain the same.
+**For a new WSL/Linux installation, follow [SETUP.md](SETUP.md).** Ubuntu
+24.04 uses a virtual environment and CPU-only wheels; openSUSE Tumbleweed
+uses `zypper` packages and runs the lessons with `python3.13`. The guide
+also covers offline wheel downloads, optional torchvision, and VS Code in WSL.
 
 Python 3.12 is a course environment choice, not a requirement of the first
 lesson. Apple-provided Python 3.9 can also run that lesson with a compatible
 PyTorch release such as 2.8.0.
 
 `pyproject.toml` declares the supported Python/PyTorch range.
-`requirements/linux-cpu.txt` selects the Linux CPU build, with matching optional
-vision dependencies in `requirements/linux-vision-cpu.txt`. The existing
-`uv.lock` records the original environment, not this Linux CPU profile. Use
-`.venv/bin/python` to run the lessons without learning an additional package
-manager.
+For the wheel-based setup, `requirements/linux-cpu.txt` selects the Linux
+CPU wheel, with matching optional vision dependencies in
+`requirements/linux-vision-cpu.txt`. The existing `uv.lock` records the
+original environment, not either Linux setup.
 
 Do not replace or install packages into macOS's system Python.
 
@@ -117,11 +116,11 @@ Keep `uv.lock` and use `--locked` with future `uv sync` commands only when
 reproducing the original Mac setup, not the Linux CPU profile. If deliberately
 switching to the older offline bundle, update the dependency record accordingly
 rather than assuming it matches the current lockfile. On WSL/Linux, follow
-the pip requirements in the setup guide and do not run `uv sync` over that
-environment: the existing lock includes unneeded Linux CUDA dependencies.
+the installation path for your distribution in the setup guide instead.
+The existing lock includes unneeded Linux CUDA dependencies.
 
-Activating the virtual environment is optional. Using `.venv/bin/python`
-explicitly selects the interpreter and dependencies for this course.
+If using a virtual environment, activation is optional: `.venv/bin/python`
+selects its interpreter explicitly.
 
 ## Continuing in a later conversation
 
@@ -157,7 +156,8 @@ beside the lesson sources, and are not course content to upload.
 
 ## Course checks
 
-These commands use the existing environment and install nothing:
+These commands use the existing environment and install nothing. On Tumbleweed,
+substitute `python3.13` for `.venv/bin/python`.
 
 ```sh
 .venv/bin/python scripts/check_course.py --static-only
