@@ -106,7 +106,7 @@ Another `[0]` selects its single channel, yielding `[28,28]`.
 The nested string joins print `#` for normalized pixels above zero and `.` otherwise.
 `"\n".join(...)` places rows on separate lines.
 This is an intentionally lossy diagnostic display, not input preprocessing.
-For difficult cases, inspect the original 28-by-28 image in an approved viewer.
+For difficult cases, inspect the original 28-by-28 image.
 
 ## Interpret the output carefully
 

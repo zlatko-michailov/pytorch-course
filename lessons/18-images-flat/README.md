@@ -34,7 +34,7 @@ The label tensor is `[N]` with `torch.long` values from 0 through 9.
 This explicitly generates synthetic stripe patterns. It checks tensor handling,
 not the ability to recognize clothes. It uses only the installed PyTorch.
 
-For real data, acquire the official files separately through an approved channel:
+For real data, place the official files in this layout:
 
 ```text
 data/fashion/train-images-idx3-ubyte.gz

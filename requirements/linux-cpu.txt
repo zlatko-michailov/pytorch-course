@@ -1,2 +1,2 @@
-# Linux x86_64 CPU wheels; installation and approved offline options are in SETUP.md.
+# Linux x86_64 CPU wheels; see SETUP.md for online and offline installation.
 torch==2.8.0+cpu

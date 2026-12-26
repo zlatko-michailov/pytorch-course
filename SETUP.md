@@ -3,13 +3,13 @@
 The lessons run on CPU. No NVIDIA driver, CUDA toolkit, Apple Silicon, GPU
 passthrough, Jupyter server, or cloud account is required.
 
-The recommended target is **WSL 2 with Ubuntu 24.04 on an Intel/AMD x86_64 PC**.
-The same Linux instructions work on native Ubuntu 24.04. Other glibc-based
-x86_64 distributions need equivalent prerequisites. The provided Linux wheel
-profile requires glibc 2.28 or newer; it is not an Alpine/musl or ARM64 profile.
+This guide covers **Ubuntu 24.04** and **openSUSE Tumbleweed** on x86_64, both
+in WSL 2 and on native Linux. Other glibc-based x86_64 distributions need
+equivalent prerequisites. The provided Linux wheel profile requires glibc
+2.28 or newer; it is not an Alpine/musl or ARM64 profile.
 
-Use **Python 3.12**, or Python 3.13 if you already have it. Python 3.14 and the
-older default Python in some Linux distributions are outside the project's
+Use **Python 3.12 or 3.13**. The commands below use 3.12 on Ubuntu and 3.13
+on openSUSE Tumbleweed. Newer and older versions are outside the project's
 declared range. Around 8 GB of RAM and a few GB of free disk space are a
 comfortable starting point, not hard minimums. Keep the documented small image
 subsets for CPU experiments; full-dataset ResNet training costs much more.
@@ -20,28 +20,36 @@ Skip this section on native Linux. Reuse an existing suitable WSL 2 distribution
 if you have one; there is no need to install a second copy.
 
 WSL's installation commands require Windows 11 or Windows 10 version 2004+
-(build 19041+), virtualization support, and permission to enable the Windows
-features. On a managed machine, ask IT to enable/install WSL if this is blocked.
+(build 19041+) with virtualization enabled.
 
-In **Windows PowerShell as administrator**, install Ubuntu if needed:
+In **Windows PowerShell as administrator**, choose one distribution to install.
+To see the available names, run `wsl --list --online`.
+
+For Ubuntu 24.04:
 
 ```powershell
 wsl --install -d Ubuntu-24.04
 ```
 
-Restart Windows if requested, open Ubuntu, and create its Linux username and
-password. Check the distribution's version from PowerShell:
+For openSUSE Tumbleweed:
+
+```powershell
+wsl --install -d openSUSE-Tumbleweed
+```
+
+Restart Windows if requested, then launch your distribution and complete its
+first-run setup. Check the distribution's WSL version from PowerShell:
 
 ```powershell
 wsl --list --verbose
 ```
 
-The `VERSION` column should say `2`. If this distribution is still on WSL 1,
-convert it with `wsl --set-version Ubuntu-24.04 2`, using its actual listed name.
-This does not require any GPU configuration.
+The `VERSION` column should say `2`. If your distribution is still on WSL 1,
+convert it with `wsl --set-version openSUSE-Tumbleweed 2`, substituting its
+actual name from the list if different. No GPU configuration is required.
 
 All remaining commands, except the explicitly labeled offline PowerShell
-example, run in the **Ubuntu/Linux terminal**, not Windows PowerShell.
+example, run in the **Linux terminal**, not Windows PowerShell.
 
 ## 2. Install Linux prerequisites
 
@@ -54,21 +62,30 @@ python3.12 --version
 uname -m
 ```
 
-Expect Python 3.12 and `x86_64`. Use your distribution's approved equivalent
-packages if it is not Ubuntu. Python must include `venv` and pip; `libgomp` and
-the C++ runtime support the prebuilt PyTorch libraries. No C/C++ compiler,
-source build of PyTorch, or system-wide Python package installation is needed.
+On openSUSE Tumbleweed in WSL or on native Linux:
 
-If your default `python3` is 3.10 or 3.11, do not replace the system interpreter
-or assume it meets the course requirement. Install an approved Python 3.12/3.13
-alongside it, or use Ubuntu 24.04. If using Python 3.13, substitute `python3.13`
-for `python3.12` when creating the virtual environment.
+```sh
+sudo zypper refresh
+sudo zypper install python313 python313-pip ca-certificates ca-certificates-mozilla libgomp1 libstdc++6
+python3.13 --version
+uname -m
+```
+
+Expect Python 3.12 on Ubuntu or Python 3.13 on Tumbleweed, and `x86_64` on both.
+On other distributions, install equivalent packages. Python must include
+`venv` and pip; `libgomp` and the C++ runtime support the prebuilt PyTorch
+libraries. There is no need to compile PyTorch from source or install course
+dependencies into system Python.
+
+If your default `python3` is outside the supported range, install Python 3.12
+or 3.13 alongside it rather than replacing the system interpreter. Use the
+versioned command to create the virtual environment.
 
 ## 3. Bring over the source, not the Mac environment
 
-Transfer the updated course through your normal approved Git or folder-copy
-workflow. The examples below assume it is at `~/src/pytorch-course`; use your
-existing checkout's location instead if different.
+Clone the course with Git or copy the source folder. The examples below assume
+it is at `~/src/pytorch-course`; use your existing checkout's location instead
+if different.
 
 In WSL, prefer the Linux filesystem (`~/src/...`) rather than running from
 `/mnt/c/...`, a Windows OneDrive directory, or a Windows-created virtual
@@ -92,14 +109,20 @@ From the Linux course folder, with no copied `.venv` present:
 
 ```sh
 cd ~/src/pytorch-course
-python3.12 -m venv .venv
+```
+
+Create the virtual environment with `python3.12 -m venv .venv` on Ubuntu or
+`python3.13 -m venv .venv` on openSUSE Tumbleweed. Then install and check the
+same CPU profile on either distribution:
+
+```sh
 .venv/bin/python -m pip install --only-binary=:all: --index-url https://download.pytorch.org/whl/cpu -r requirements/linux-cpu.txt
 .venv/bin/python -m pip check
 ```
 
-Use the download command only if that package source is approved on your
-machine. For a restricted network, use the approved mirror/offline procedure
-below instead. No lesson itself downloads packages or data.
+To install from downloaded wheels instead, see
+[Offline installation](#offline-installation). No lesson itself downloads
+packages or data.
 
 The [Linux CPU profile](requirements/linux-cpu.txt) pins `torch==2.8.0+cpu`.
 That release meets the project's `torch>=2.8,<3` requirement, has official
@@ -110,11 +133,9 @@ to downgrade the existing Mac environment. Transitive package versions can
 still vary; these requirement files are not a complete hashed lockfile.
 
 **Do not use the existing `uv.lock` as the Linux CPU installation profile.**
-It records the original corporate package source and includes CUDA dependencies
-for Linux. `uv sync --locked` can therefore use an unavailable registry or pull
-unneeded accelerator packages. The pip commands above deliberately use the
-Linux requirements instead; do not run `uv sync` over that environment afterward.
-Keep the lockfile for its original environment rather than rewriting it blindly.
+It records the original environment and includes CUDA dependencies for Linux.
+Use the pip requirements above instead, and do not run `uv sync` over that
+environment afterward.
 
 Activation is optional. `.venv/bin/python` explicitly selects the right
 interpreter on both Linux and macOS. Do not use `sudo pip`, Windows `python.exe`,
@@ -179,28 +200,24 @@ This pins `torchvision==0.23.0+cpu` alongside `torch==2.8.0+cpu`; pip resolves
 its required NumPy/Pillow dependencies. Do not install an arbitrary latest
 torchvision alongside a differently versioned PyTorch.
 
-Supply the approved local dataset files described in
+Supply the local dataset files described in
 [Session 18](lessons/18-images-flat/README.md) and the trusted ResNet weights
 and digest described in [Session 30](lessons/30-transfer-contract/README.md).
-The version/profile install does not provide these resources or permission to
-use them. The lesson commands and CPU-sized subsets are the same on Linux and
-macOS; paths such as `data/fashion` are relative to the course folder.
+The package installation does not include these resources. The lesson commands
+and CPU-sized subsets are the same on Linux and macOS; paths such as
+`data/fashion` are relative to the course folder.
 
-## Restricted networks and offline installation
+## Offline installation
 
-An IT-approved mirror can replace the CPU index URL in the install commands,
-but it must contain the exact `+cpu` wheel versions and all their dependencies.
-Stop and ask IT if a required host or artifact is blocked. Do not disable TLS
-verification, use `--trusted-host`, or try to work around network restrictions.
-
-Alternatively, on an approved connected Linux x86_64 machine using the same
-Python minor version as the destination, download a complete wheel set:
+On a Linux x86_64 machine with internet access and the same Python minor version
+as the destination, download a complete wheel set:
 
 ```sh
 python3.12 -m pip download --only-binary=:all: --index-url https://download.pytorch.org/whl/cpu -r requirements/linux-vision-cpu.txt --dest wheelhouse-linux
 ```
 
-Using the vision profile also includes the base profile and its dependencies.
+Substitute `python3.13` if the destination uses Python 3.13. Using the vision
+profile also includes the base profile and its dependencies.
 Use `requirements/linux-cpu.txt` instead if only the base course is needed.
 
 If the connected machine is **Windows**, it can download Linux wheels without
@@ -220,7 +237,7 @@ For a Python 3.13 destination, use a Python 3.13 downloader and change the
 target version and ABI to `3.13` and `cp313`. An ARM64 destination needs a
 different, explicitly matched wheel profile; do not use these x86_64 files.
 
-Transfer the complete `wheelhouse-linux` directory through an approved method.
+Transfer the complete `wheelhouse-linux` directory to the destination.
 This generated package directory is ignored by Git; do not commit its wheels.
 After installing the Linux OS prerequisites and creating `.venv`, install
 without contacting any package index:

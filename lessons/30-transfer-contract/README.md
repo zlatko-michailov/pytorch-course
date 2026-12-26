@@ -54,7 +54,7 @@ The real path requires:
    Use the official [compatibility table](https://github.com/pytorch/vision#installation);
    do not guess a version or install an arbitrary latest wheel.
 3. The matching torchvision dependencies, including Pillow and NumPy as required
-   by that distribution, supplied through an approved offline process.
+   by that distribution.
 4. A trusted local copy of **ResNet18_Weights.IMAGENET1K_V1**:
    [`resnet18-f37072fd.pth`](https://download.pytorch.org/models/resnet18-f37072fd.pth).
    This is a source reference, not a command the lesson executes.

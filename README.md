@@ -65,9 +65,10 @@ and macOS**. A GPU, Apple Silicon, notebook server, or cloud account is not
 required. Real-image lessons need local resources; the core examples do not.
 
 **For a new WSL/Linux installation, follow [SETUP.md](SETUP.md).** It covers
-Ubuntu prerequisites, source transfer without the Mac virtual environment,
-a version-pinned CPU-only pip profile, offline downloads from Windows or Linux,
-optional torchvision, and VS Code in WSL. The lesson commands remain the same.
+Ubuntu 24.04 and openSUSE Tumbleweed prerequisites, source transfer without
+the Mac virtual environment, a version-pinned CPU-only pip profile, offline
+downloads from Windows or Linux, optional torchvision, and VS Code in WSL.
+The lesson commands remain the same.
 
 Python 3.12 is a course environment choice, not a requirement of the first
 lesson. Apple-provided Python 3.9 can also run that lesson with a compatible
@@ -76,9 +77,9 @@ PyTorch release such as 2.8.0.
 `pyproject.toml` declares the supported Python/PyTorch range.
 `requirements/linux-cpu.txt` selects the Linux CPU build, with matching optional
 vision dependencies in `requirements/linux-vision-cpu.txt`. The existing
-`uv.lock` records the original corporate-source environment, not this Linux CPU
-profile. Use `.venv/bin/python` to run the lessons without learning an
-additional package manager.
+`uv.lock` records the original environment, not this Linux CPU profile. Use
+`.venv/bin/python` to run the lessons without learning an additional package
+manager.
 
 Do not replace or install packages into macOS's system Python.
 
@@ -90,8 +91,7 @@ This working installation was preserved rather than replaced.
 PyTorch may print a warning that NumPy is unavailable. The torch-only lessons
 do not need NumPy, and their tensor calculations and training still work.
 External image/pretrained workflows declare additional prerequisites in their
-lessons; install them only through an approved method when needed. Do not
-suppress the warning or modify system Python.
+lessons. Do not suppress the warning or modify system Python.
 
 ### Downloaded offline bundle
 
@@ -105,7 +105,7 @@ It contains PyTorch 2.8.0 and its nine dependencies as wheels for Python 3.12 on
 macOS Apple Silicon. All ten wheel archives passed their ZIP checksum checks, and
 an offline dependency-resolution dry run succeeded. No packages were changed by
 those checks. These macOS wheels cannot be used on WSL/Linux; obtain the
-[Linux CPU wheel set](SETUP.md#restricted-networks-and-offline-installation) instead.
+[Linux CPU wheel set](SETUP.md#offline-installation) instead.
 
 Keep the whole folder. It provides an alternative compatible version for the
 first lesson, not an exact restoration of the current PyTorch 2.14.1 environment
@@ -113,17 +113,10 @@ recorded in `uv.lock`.
 
 ### Future environment changes
 
-Use only an IT-approved package source or approved offline wheels. `uv` does not
-automatically inherit `pip`'s configuration. Changing Python versions does not
-remove a network restriction. Do not bypass corporate network restrictions,
-disable certificate verification, or copy credentials into course files.
-
 Keep `uv.lock` and use `--locked` with future `uv sync` commands only when
-reproducing the original Mac/corporate-source setup, not the Linux CPU profile.
-The approved package source, compatible local artifacts, or an adequate existing
-cache must also be available. If deliberately switching to the older offline
-bundle, update the dependency record accordingly rather than assuming it matches
-the current lockfile. On WSL/Linux, follow
+reproducing the original Mac setup, not the Linux CPU profile. If deliberately
+switching to the older offline bundle, update the dependency record accordingly
+rather than assuming it matches the current lockfile. On WSL/Linux, follow
 the pip requirements in the setup guide and do not run `uv sync` over that
 environment: the existing lock includes unneeded Linux CUDA dependencies.
 
@@ -158,10 +151,9 @@ and pretrained-weight requirements respectively. Their complete real-data
 commands are separate from the synthetic smoke commands.
 
 For any external dataset or weight artifact, follow its lesson's source,
-format, permissions, and preprocessing instructions. Respect corporate network
-restrictions. Generated checkpoints and reports go beneath the documented
-`artifacts/` or `.artifacts/` folders, not beside the lesson sources, and are not
-course content to upload.
+format, licensing, and preprocessing instructions. Generated checkpoints and
+reports go beneath the documented `artifacts/` or `.artifacts/` folders, not
+beside the lesson sources, and are not course content to upload.
 
 ## Course checks
 
