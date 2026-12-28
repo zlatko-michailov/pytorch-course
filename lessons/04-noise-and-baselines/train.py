@@ -23,7 +23,8 @@ with torch.no_grad():
     fitted_mse = loss_function(predictions, targets)
     signal_mse = loss_function(signal, targets)
 
-print("Constant baseline MSE:", baseline_mse.item())
-print("Known signal versus noisy observations MSE:", signal_mse.item())
-print("Fitted training MSE:", fitted_mse.item())
-print("Learned weight and bias:", model.weight.item(), model.bias.item())
+print("baseline_mse:", baseline_mse.item())
+print("fitted_mse:", fitted_mse.item())
+print("signal_mse:", signal_mse.item())
+print("model.weight:", model.weight.item())
+print("model.bias:", model.bias.item())
