@@ -14,15 +14,16 @@ normalized_train = (train_x - mean) / scale
 normalized_validation = (validation_x - mean) / scale
 model = nn.Linear(2, 1)
 optimizer = torch.optim.SGD(model.parameters(), lr=0.1)
+loss_function = nn.MSELoss()
 
 for step in range(120):
     optimizer.zero_grad(set_to_none=True)
-    loss = ((model(normalized_train) - train_y) ** 2).mean()
+    loss = loss_function(model(normalized_train), train_y)
     loss.backward()
     optimizer.step()
 
 with torch.no_grad():
-    validation_mse = ((model(normalized_validation) - validation_y) ** 2).mean()
+    validation_mse = loss_function(model(normalized_validation), validation_y)
     raw_weight = model.weight / scale
     raw_bias = model.bias - (raw_weight * mean).sum()
 
