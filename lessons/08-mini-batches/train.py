@@ -3,10 +3,14 @@ from torch import nn
 from torch.utils.data import DataLoader, TensorDataset
 
 torch.manual_seed(7)
-inputs = torch.randn(100, 2)
+num_examples = 120
+num_train = 90
+inputs = torch.randn(num_examples, 2)
 targets = inputs @ torch.tensor([[2.0], [-3.0]]) + 1
-targets += 0.1 * torch.randn(100, 1)
-dataset = TensorDataset(inputs[:80], targets[:80])
+targets += 0.1 * torch.randn(num_examples, 1)
+train_x, validation_x = inputs[:num_train], inputs[num_train:]
+train_y, validation_y = targets[:num_train], targets[num_train:]
+dataset = TensorDataset(train_x, train_y)
 loader = DataLoader(dataset, batch_size=16, shuffle=True)
 model = nn.Linear(2, 1)
 optimizer = torch.optim.SGD(model.parameters(), lr=0.05)
@@ -24,5 +28,11 @@ for epoch in range(30):
         print(f"Epoch {epoch + 1}: online training MSE={squared_error_sum / len(dataset):.6f}")
 
 with torch.no_grad():
-    validation_mse = loss_function(model(inputs[80:]), targets[80:])
+    validation_mse = loss_function(model(validation_x), validation_y)
+    example = torch.tensor([[0.5, -1.0]])
+    prediction = model(example)
+
+print("Input/weight/output shapes:", train_x.shape, model.weight.shape, prediction.shape)
+print("Learned coefficients:", model.weight.tolist(), "bias:", model.bias.item())
 print("Validation MSE:", validation_mse.item())
+print("Prediction for [0.5, -1.0]:", prediction.item())
