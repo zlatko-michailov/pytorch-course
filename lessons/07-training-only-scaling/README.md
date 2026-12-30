@@ -199,4 +199,5 @@ raw-input predictions.
 
 </details>
 
-[Next: mini-batches](../08-mini-batches/README.md). [Course map](../../CURRICULUM.md).
+[Next: train on these same standardized examples in mini-batches](../08-mini-batches/README.md).
+[Course map](../../CURRICULUM.md).
